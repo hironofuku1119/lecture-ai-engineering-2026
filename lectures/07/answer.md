@@ -4,23 +4,80 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："E27UFVHI7IOHNT"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-13T16:20:11.468000+00:00 2026/12/13/[$LATEST]3c3abd90621a4cbc972825fa5cdebc74 Using model: us.amazon.nova-lite-v1:0
+2026-12-13T16:20:14.942000+00:00 2026/12/13/[$LATEST]3c3abd90621a4cbc972825fa5cdebc74 Bedrock response: {"output": {"message": {"content": [{"text": "「Lora（ローラ）」という言葉は、日本語では複数の意味を持つ可能性がありますが、一般的には以下のような意味があります：\n\n1. **Lora（ローラ）** - イタリア語で「彼女」を意味する単語です。英語の「she」に相当します。\n\n2. **LoRa（ローラ）** - 長距離無線通信技術の1つで、低消費電力と広範囲な通信距離が特徴です。LoRaWAN（ローラワン）というプロトコルと併用され、IoT（モノのインターネット）デバイスでよく使用されています。\n\n3. **Lola** - スペイン語やポルトガル語圏でよく見られる名前で、「悲しみ」を意味します。\n\n4. **Lola** - 英語圏で見られる名前で、ドイツ語やスラブ語派の「Louiza（ルイーゼ）」に由来すると考えられ、意味は「有名な戦士」や「光」などとされています。\n\nこれらの意味は文脈によって大きく異なります。具体的な文脈があれば、より詳細な説明ができるかもしれません。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 4, "outputTokens": 248, "totalTokens": 252, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-13T16:20:14.948000+00:00 2026/12/13/[$LATEST]3c3abd90621a4cbc972825fa5cdebc74 REPORT RequestId: f7af8bbc-cef2-4738-af88-eb2c0c926859       Duration: 5203.45 ms    Billed Duration: 5547 ms        Memory Size: 128 MB     Max Memory Used: 90 MB     Init Duration: 343.31 ms
 ```
 
 - 気づき・疑問：
+作業環境の問題で一時的にインターネット接続が不安定だったのですが、github codespaceで作業を行なっていたので、codespaceが止まる度に環境について確認しなおさないと動かない、という根本的な問題が起きました。
+codespaceで作業を行なっていると、何がstopしていて何がまだ残っているのかの確認が難しく、ssoの再ログインが何度も必要になる問題に加えて、ターミナルの履歴が毎回消えてしまうという問題も起きて、クラウド環境の難しさを感じました。
+
+ですが、terraformを使ってみて、複数の機能を繋いだ環境を用意しても同じ構成でクラウド上に再現することが出来るとわかって、非常に便利だと気付けました。
+インターネット接続の状態とクラウド環境の便利さが全く別の場所にあることに気付けたので、それぞれの機能が影響する範囲を考えていくことを癖づけていきたいです。
+
+また、terraformのplanについてログの出力量の多さを見て、人の目で確認することの難しさを感じました。
+確認するポイントを覚えていく必要があると感じたのと、情報の入れ方を管理しながらAIにも頼っていくことが重要だと気付けました。
+
 
 ## 宿題
 
